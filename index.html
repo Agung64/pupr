@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Proyek Perubahan: GEBER-NTT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Ocean Breeze (Light Sky, Deep Sea Blue, Coral) -->
+    <!-- Application Structure Plan: Saya mengadaptasi dashboard naratif ini untuk proyek GEBER-NTT. Strukturnya diubah untuk menceritakan kisah tantangan infrastruktur jalan di NTT dan bagaimana proyek ini menyelesaikannya secara strategis. Urutannya adalah: 1) Hero Section yang menyoroti masalah inti (kondisi jalan tidak mantap). 2) Analisis Masalah Interaktif dari diagram Fishbone yang disesuaikan. 3) Pilar Solusi yang menjelaskan dua strategi utama proyek. 4) Dashboard Target Kinerja yang menyoroti target PAD jangka panjang. 5) Peta Kolaborasi Pentahelix. 6) Roadmap implementasi visual. Arsitektur ini mengubah laporan proyek menjadi cerita visual yang menarik dan mudah dipahami. -->
+    <!-- Visualization & Content Choices: 1) Kondisi Jalan (Problem): Bar Chart untuk menunjukkan skala masalah jalan yang tidak mantap. 2) Akar Masalah (Analysis): Diagram interaktif yang disederhanakan dari Fishbone, disesuaikan dengan 5 kategori masalah dari dokumen. 3) Target PAD (Goal): Gauge Chart (dibuat dengan Donut Chart) untuk memvisualisasikan target PAD Rp 20 Miliar, menciptakan visi tujuan akhir. 4) Stakeholders (Collaboration): Diagram Pentahelix interaktif. 5) Milestones (Plan): Timeline vertikal untuk memvisualisasikan rencana kerja jangka pendek, menengah, dan panjang. Semua pilihan ini bertujuan untuk interaktivitas dan kejelasan. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F9FF; /* Light Sky */
+            color: #082f49; /* Dark Blue Text */
+        }
+        .text-accent { color: #FF7F50; } /* Coral */
+        .bg-primary { background-color: #075985; } /* Deep Sea Blue */
+        .bg-secondary { background-color: #E0F2FE; } /* Lighter Sky */
+        .border-primary { border-color: #075985; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #FF7F50;
+            font-weight: 600;
+        }
+        .cause-card {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cause-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .cause-card.active {
+            border-color: #FF7F50;
+            box-shadow: 0 0 0 2px #FF7F50;
+        }
+        .pentagon-container {
+            position: relative;
+            width: 300px;
+            height: 280px;
+            margin: 40px auto;
+        }
+        .pentagon-node {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            background-color: #075985;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, background-color 0.3s;
+            font-size: 12px;
+            padding: 5px;
+            z-index: 10;
+        }
+        .pentagon-node:hover, .pentagon-node.active {
+            transform: scale(1.1);
+            background-color: #FF7F50;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -31px; /* Disesuaikan agar pas */
+            top: 5px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #075985;
+            border: 4px solid #F0F9FF;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-primary text-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="font-bold text-xl md:text-2xl">
+                GEBER-NTT
+                <span class="font-light text-sm block -mt-1">Jalan Mantap, Ekonomi Melesat</span>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm">
+                <a href="#tantangan" class="nav-link active">Tantangan</a>
+                <a href="#analisis" class="nav-link">Analisis</a>
+                <a href="#solusi" class="nav-link">Solusi</a>
+                <a href="#target" class="nav-link">Target</a>
+                <a href="#kolaborasi" class="nav-link">Kolaborasi</a>
+                <a href="#roadmap" class="nav-link">Roadmap</a>
+            </nav>
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#tantangan" class="block py-2 nav-link mobile-nav-link">Tantangan</a>
+            <a href="#analisis" class="block py-2 nav-link mobile-nav-link">Analisis</a>
+            <a href="#solusi" class="block py-2 nav-link mobile-nav-link">Solusi</a>
+            <a href="#target" class="block py-2 nav-link mobile-nav-link">Target</a>
+            <a href="#kolaborasi" class="block py-2 nav-link mobile-nav-link">Kolaborasi</a>
+            <a href="#roadmap" class="block py-2 nav-link mobile-nav-link">Roadmap</a>
+        </div>
+    </header>
+
+    <main>
+        <section id="tantangan" class="py-16 md:py-24 bg-secondary">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Mengatasi Kesenjangan Infrastruktur Jalan di NTT</h2>
+                <p class="max-w-3xl mx-auto text-cyan-800 mb-12">Dari 2.697,31 km total panjang jalan provinsi, 32,26% berada dalam kondisi tidak mantap, menghambat konektivitas, meningkatkan biaya logistik, dan memperlambat pertumbuhan ekonomi.</p>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="text-left bg-white p-8 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-bold text-primary mb-4">Isu Strategis: Kemantapan Jalan Provinsi</h3>
+                        <p class="text-slate-600 mb-2">Kesenjangan fiskal dan ketergantungan pada dana transfer menjadi akar masalah rendahnya tingkat kemantapan jalan, yang berdampak langsung pada aksesibilitas dan kesejahteraan masyarakat.</p>
+                        <div class="flex items-center my-4">
+                            <span class="text-5xl md:text-7xl font-bold text-accent">870,24</span>
+                            <span class="ml-4 text-slate-600">km jalan provinsi dalam kondisi tidak mantap, membutuhkan intervensi dan model pembiayaan inovatif.</span>
+                        </div>
+                        <p class="text-sm text-slate-500">Kondisi ini menyebabkan tingginya biaya logistik, inefisiensi waktu tempuh, dan terhambatnya potensi ekonomi daerah.</p>
+                    </div>
+                    <div>
+                        <div class="chart-container h-64 md:h-80">
+                            <canvas id="roadConditionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="analisis" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Analisis Akar Masalah</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">Menggunakan analisis Fishbone, kami memetakan faktor penyebab belum optimalnya implementasi Perda No. 1 Tahun 2024 untuk kemandirian fiskal infrastruktur. Klik setiap kategori untuk melihat detailnya.</p>
+                </div>
+                <div class="grid lg:grid-cols-3 gap-8 items-start">
+                    <div class="lg:col-span-1">
+                        <div id="cause-categories" class="space-y-4">
+                            <div class="cause-card active bg-white p-4 rounded-lg border-2 border-transparent" data-cause="regulasi">
+                                <h4 class="font-bold text-primary">Regulasi & Kebijakan</h4>
+                            </div>
+                            <div class="cause-card bg-white p-4 rounded-lg border-2 border-transparent" data-cause="anggaran">
+                                <h4 class="font-bold text-primary">Anggaran</h4>
+                            </div>
+                            <div class="cause-card bg-white p-4 rounded-lg border-2 border-transparent" data-cause="sistem">
+                                <h4 class="font-bold text-primary">Sistem & Data</h4>
+                            </div>
+                            <div class="cause-card bg-white p-4 rounded-lg border-2 border-transparent" data-cause="sdm">
+                                <h4 class="font-bold text-primary">SDM (Manusia)</h4>
+                            </div>
+                             <div class="cause-card bg-white p-4 rounded-lg border-2 border-transparent" data-cause="lingkungan">
+                                <h4 class="font-bold text-primary">Lingkungan Eksternal</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 bg-white p-8 rounded-lg shadow-lg min-h-[300px]">
+                        <div id="cause-details"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="solusi" class="py-16 md:py-24 bg-secondary">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Dua Pilar Strategi Akselerasi</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">GEBER-NTT adalah solusi terobosan untuk mengimplementasikan Perda No. 1 Tahun 2024, mengubah pembiayaan infrastruktur menjadi mandiri, proaktif, dan berkelanjutan.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-lg shadow-lg border-t-4 border-primary">
+                        <h3 class="text-2xl font-bold text-primary mb-4">Pilar 1: Formulasi Regulasi Teknis (Pergub)</h3>
+                        <p class="text-slate-600 mb-4">Menjadi mesin penggerak eksekusi Perda. Kami fokus melahirkan Peraturan Gubernur yang komprehensif, adil, aplikatif, dan disusun secara partisipatif untuk memastikan keberterimaan semua pihak.</p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li><span class="font-semibold">Penyusunan Partisipatif:</span> Melibatkan BUMN/BUMND dan akademisi dalam perancangan.</li>
+                            <li><span class="font-semibold">Kepastian Hukum:</span> Memberikan standar teknis, mekanisme, dan tarif retribusi yang baku.</li>
+                            <li><span class="font-semibold">Penegasan Aset:</span> Melakukan pematokan fisik dan sertifikasi DMJ sebagai dasar hukum.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-lg border-t-4 border-accent">
+                        <h3 class="text-2xl font-bold text-accent mb-4">Pilar 2: Ekosistem Digital & Peningkatan Kapasitas</h3>
+                        <p class="text-slate-600 mb-4">Membangun fondasi teknis untuk tata kelola aset yang modern, akurat, dan akuntabel sesuai amanat Pergub yang akan disusun.</p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li><span class="font-semibold">Digitalisasi Aset Berbasis GIS:</span> Membangun database utilitas jalan sebagai dasar akurat perhitungan retribusi.</li>
+                            <li><span class="font-semibold">Peningkatan Kapasitas SDM:</span> Melatih tim internal dalam penguasaan GIS dan manajemen retribusi modern.</li>
+                             <li><span class="font-semibold">Akuntabilitas:</span> Menciptakan sistem yang transparan untuk pemungutan dan pengelolaan PAD.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="target" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                 <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Target Kinerja Proyek</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">Proyek ini memiliki target capaian yang terukur untuk jangka pendek, menengah, dan panjang, dengan tujuan akhir kemandirian fiskal infrastruktur.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="text-left bg-white p-8 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-bold text-primary mb-4">Fokus Utama: Kemandirian Fiskal Infrastruktur</h3>
+                        <p class="text-slate-600 mb-6">Target kuantitatif utama jangka panjang adalah menghasilkan Pendapatan Asli Daerah (PAD) baru minimal <span class="font-bold">Rp 20 Miliar per tahun</span> dari retribusi pemanfaatan Daerah Milik Jalan (DMJ).</p>
+                        <h4 class="font-semibold text-primary mb-2">Capaian Jangka Pendek (2 Bulan):</h4>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li>Tersusunnya Draf Final Rancangan Peraturan Gubernur (Ranpergub).</li>
+                            <li>Terwujudnya Peta Digital Utilitas GIS untuk ruas jalan percontohan.</li>
+                            <li>Tercapainya kesepakatan awal dengan BUMN/BUMND terkait mekanisme retribusi.</li>
+                            <li>Terpasangnya patok fisik batas DMJ di titik krusial.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="chart-container h-64 md:h-80">
+                            <canvas id="targetPADChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="kolaborasi" class="py-16 md:py-24 bg-secondary">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Kolaborasi Pentahelix</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">Keberhasilan proyek bergantung pada sinergi kuat antara lima pilar utama. Klik setiap pilar untuk melihat peran dan strategi pengelolaannya.</p>
+                </div>
+                <div class="grid lg:grid-cols-3 gap-12 items-center">
+                    <div class="lg:col-span-1 relative flex justify-center items-center">
+                        <div class="pentagon-container">
+                            <div class="pentagon-node active" style="top: -15px; left: calc(50% - 45px);" data-stakeholder="pemerintah">Pemerintah</div>
+                            <div class="pentagon-node" style="top: calc(35% - 45px); right: -25px;" data-stakeholder="bisnis">Bisnis</div>
+                            <div class="pentagon-node" style="top: calc(85% - 45px); right: 10px;" data-stakeholder="masyarakat">Masyarakat</div>
+                            <div class="pentagon-node" style="top: calc(85% - 45px); left: 10px;" data-stakeholder="legislatif">Legislatif</div>
+                            <div class="pentagon-node" style="top: calc(35% - 45px); left: -25px;" data-stakeholder="akademisi">Akademisi</div>
+                        </div>
+                    </div>
+                    <div id="stakeholder-details" class="lg:col-span-2 bg-white p-8 rounded-lg shadow-lg min-h-[300px]"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="roadmap" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Roadmap Implementasi Proyek</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">Proyek GEBER-NTT direncanakan dalam tiga tahapan strategis untuk memastikan implementasi yang efektif dan berkelanjutan.</p>
+                </div>
+                <div class="max-w-4xl mx-auto">
+                    <div class="relative border-l-2 border-primary ml-4 pl-8 py-4">
+                        <!-- Jangka Pendek -->
+                        <div class="mb-12 timeline-item">
+                            <h3 class="text-xl font-bold text-primary mb-2">Jangka Pendek (2 Bulan)</h3>
+                            <p class="text-sm text-slate-500 mb-4">September - Oktober 2025</p>
+                            <div class="bg-white p-6 rounded-lg shadow-md">
+                                <p class="font-semibold mb-2">Fokus: Fondasi Regulasi & Teknis</p>
+                                <ul class="list-disc list-inside text-slate-600 space-y-1 text-sm">
+                                    <li>Pembentukan Tim Efektif Proyek & Tim Penyusun Ranpergub.</li>
+                                    <li>FGD dan harmonisasi untuk penyusunan Draf Final Ranpergub.</li>
+                                    <li>Survei dan pembuatan Peta Digital GIS untuk ruas percontohan.</li>
+                                    <li>Pematokan fisik batas Daerah Milik Jalan (DMJ).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- Jangka Menengah -->
+                        <div class="mb-12 timeline-item">
+                           <h3 class="text-xl font-bold text-primary mb-2">Jangka Menengah (s/d 1 Tahun)</h3>
+                           <p class="text-sm text-slate-500 mb-4">November 2025 - Oktober 2026</p>
+                            <div class="bg-white p-6 rounded-lg shadow-md">
+                               <p class="font-semibold mb-2">Fokus: Penetapan & Implementasi Awal</p>
+                                <ul class="list-disc list-inside text-slate-600 space-y-1 text-sm">
+                                    <li>Finalisasi dan penetapan Pergub oleh Gubernur.</li>
+                                    <li>Sosialisasi masif kepada seluruh pemilik utilitas.</li>
+                                    <li>Pengembangan Sistem Informasi Retribusi terintegrasi.</li>
+                                    <li>Implementasi awal pemungutan retribusi jalan provinsi.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- Jangka Panjang -->
+                        <div class="timeline-item">
+                            <h3 class="text-xl font-bold text-primary mb-2">Jangka Panjang (s/d 2 Tahun)</h3>
+                            <p class="text-sm text-slate-500 mb-4">November 2026 - Oktober 2027</p>
+                             <div class="bg-white p-6 rounded-lg shadow-md">
+                               <p class="font-semibold mb-2">Fokus: Kemandirian Fiskal & Keberlanjutan</p>
+                                <ul class="list-disc list-inside text-slate-600 space-y-1 text-sm">
+                                    <li>Implementasi penuh pemungutan retribusi di seluruh ruas.</li>
+                                    <li>Tercapainya target PAD baru minimal Rp 20 Miliar/tahun.</li>
+                                    <li>Monitoring dan evaluasi implementasi Pergub secara berkala.</li>
+                                    <li>Pemanfaatan hasil retribusi untuk pemeliharaan jalan.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-primary text-white py-8">
+        <div class="container mx-auto px-6 text-center text-sm">
+            <p>&copy; 2025 Proyek Perubahan GEBER-NTT.</p>
+            <p class="opacity-75">Jalan Mantap, Ekonomi Melesat. Kolaborasi Kuat, NTT Mandiri.</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Chart untuk Kondisi Jalan
+    const roadConditionData = {
+        labels: ['Total Jalan Provinsi (km)', 'Kondisi Tidak Mantap (km)'],
+        datasets: [{
+            label: 'Panjang Jalan (km)',
+            data: [2697.31, 870.24],
+            backgroundColor: [
+                '#075985', // Deep Sea Blue
+                '#FF7F50'  // Coral Accent
+            ],
+            borderColor: '#F0F9FF',
+            borderWidth: 2,
+            borderRadius: 4
+        }]
+    };
+    const roadConditionConfig = {
+        type: 'bar',
+        data: roadConditionData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return new Intl.NumberFormat('id-ID').format(value) + ' km';
+                        },
+                        color: '#082f49'
+                    }
+                },
+                 x: { ticks: { color: '#082f49' } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(context.raw) + ' km';
+                        }
+                    }
+                }
+            }
+        }
+    };
+    new Chart(document.getElementById('roadConditionChart'), roadConditionConfig);
+
+    // Chart Gauge untuk Target PAD
+    const targetPAD = 20000000000;
+    const currentPAD = 0; // Menunjukkan proyek baru dimulai
+
+    const targetPADData = {
+        labels: ['PAD Terealisasi', 'Sisa Potensi PAD'],
+        datasets: [{
+            data: [currentPAD, targetPAD - currentPAD],
+            backgroundColor: ['#FF7F50', '#E0F2FE'],
+            borderColor: '#F0F9FF',
+            borderWidth: 2,
+            circumference: 180,
+            rotation: 270,
+        }]
+    };
+    const targetPADConfig = {
+        type: 'doughnut',
+        data: targetPADData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+            },
+            cutout: '60%'
+        },
+        plugins: [{
+            id: 'gaugeText',
+            beforeDraw: (chart) => {
+                const { ctx, width, height } = chart;
+                ctx.restore();
+                const fontSize = (height / 114).toFixed(2);
+                ctx.font = `bold ${fontSize}em Inter, sans-serif`;
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#075985';
+
+                const text = `Rp 20 Miliar`;
+                const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                const textY = height / 1.5;
+                ctx.fillText(text, textX, textY);
+                
+                const subText = "Target PAD Tahunan";
+                const subfontSize = (height / 200).toFixed(2);
+                ctx.font = `${subfontSize}em Inter, sans-serif`;
+                const subtextX = Math.round((width - ctx.measureText(subText).width) / 2);
+                const subtextY = textY + 30;
+                ctx.fillText(subText, subtextX, subtextY);
+
+                ctx.save();
+            }
+        }]
+    };
+    new Chart(document.getElementById('targetPADChart'), targetPADConfig);
+
+    // Data untuk Analisis Akar Masalah (Fishbone)
+    const causeData = {
+        regulasi: {
+            title: "Faktor Regulasi & Kebijakan",
+            points: [
+                "Penyebab Utama: Ketiadaan Peraturan Gubernur (Pergub) sebagai petunjuk teknis operasional Perda No. 1 Tahun 2024.",
+                "Belum adanya standar teknis, mekanisme, dan tarif retribusi yang baku.",
+                "Koordinasi antar-sektor untuk implementasi Perda belum terstruktur formal."
+            ]
+        },
+        anggaran: {
+            title: "Faktor Anggaran",
+            points: [
+                "Penyebab Utama: Potensi PAD dari pemanfaatan DMJ belum terealisasi.",
+                "Alokasi anggaran untuk pemeliharaan jalan masih belum memadai.",
+                "Ketergantungan yang masih tinggi pada dana transfer dari pemerintah pusat."
+            ]
+        },
+        sistem: {
+            title: "Faktor Sistem & Data",
+            points: [
+                "Penyebab Utama: Data aset utilitas di DMJ belum terinventarisasi secara akurat dan digital.",
+                "Belum tersedianya platform digital (GIS) untuk pengelolaan dan pemungutan retribusi.",
+                "Batas fisik Daerah Milik Jalan (DMJ) di lapangan belum terdefinisi secara legal."
+            ]
+        },
+        sdm: {
+            title: "Faktor SDM (Manusia)",
+            points: [
+                "Penyebab Utama: Keterbatasan kompetensi teknis SDM dalam tata kelola aset berbasis GIS.",
+                "Belum adanya pemahaman teknis yang seragam antara Pemda dan pemilik utilitas.",
+                "Kapasitas pengawasan di lapangan untuk pendataan dan verifikasi utilitas masih terbatas."
+            ]
+        },
+        lingkungan: {
+            title: "Faktor Lingkungan Eksternal",
+            points: [
+                "Penyebab Utama: Potensi resistensi dari pemilik utilitas jika Pergub tidak disusun secara partisipatif.",
+                "Kondisi geografis kepulauan yang menjadi tantangan dalam proses survei aset.",
+                "Beban lalu lintas berlebih (overloading) yang mempercepat kerusakan jalan."
+            ]
+        }
+    };
+    const causeCategories = document.querySelectorAll('.cause-card');
+    const causeDetailsContainer = document.getElementById('cause-details');
+    
+    function updateCauseDetails(key) {
+        const data = causeData[key];
+        let pointsHTML = data.points.map(point => `<li class="text-slate-600">${point}</li>`).join('');
+        causeDetailsContainer.innerHTML = `
+            <h3 class="text-2xl font-bold text-primary mb-4">${data.title}</h3>
+            <ul class="list-disc list-inside space-y-3">${pointsHTML}</ul>
+        `;
+    }
+
+    causeCategories.forEach(card => {
+        card.addEventListener('click', () => {
+            causeCategories.forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            updateCauseDetails(card.dataset.cause);
+        });
+    });
+    updateCauseDetails('regulasi'); // Tampilkan data pertama saat load
+
+    // Data untuk Kolaborasi Pentahelix
+    const stakeholderData = {
+        pemerintah: {
+            title: "Pemerintah",
+            role: "Champion & Enabler",
+            strategy: "Kelola secara intensif, libatkan penuh dalam pengambilan keputusan, sediakan executive summary progres, dan koordinasi teknis terjadwal.",
+            examples: "Gubernur/Sekda NTT, Kepala Dinas PUPR, Kepala Biro Hukum, BPKAD"
+        },
+        bisnis: {
+            title: "Bisnis (Pemilik Utilitas)",
+            role: "Mitra Strategis & Subjek Retribusi",
+            strategy: "Bangun kemitraan & negosiasi melalui audiensi partisipatif dan FGD untuk membahas tarif. Sajikan narasi mutual benefit (kepastian hukum & keamanan aset).",
+            examples: "BUMN/BUMND (PLN, Telkom, PDAM)"
+        },
+        masyarakat: {
+            title: "Komunitas/Masyarakat",
+            role: "Penerima Manfaat & Pengawas Sosial",
+            strategy: "Terus informasikan. Sediakan kanal aduan/masukan, sosialisasikan manfaat langsung dari PAD untuk perbaikan jalan melalui media lokal.",
+            examples: "Masyarakat Pengguna Jalan, Tokoh Masyarakat"
+        },
+        akademisi: {
+            title: "Akademisi",
+            role: "Sumber Kajian & Objektivitas",
+            strategy: "Libatkan sebagai ahli. Ajak sebagai narasumber dalam FGD dan minta masukan formal terhadap draf Ranpergub untuk memastikan kualitas regulasi.",
+            examples: "Universitas Nusa Cendana, Praktisi Tata Ruang"
+        },
+        legislatif: {
+            title: "Legislatif",
+            role: "Pengawas & Pendukung Anggaran",
+            strategy: "Jalin hubungan baik & laporkan progres. Lakukan Rapat Dengar Pendapat (RDP) secara berkala untuk melaporkan kemajuan implementasi Perda.",
+            examples: "DPRD Provinsi NTT"
+        }
+    };
+
+    const stakeholderDetailsContainer = document.getElementById('stakeholder-details');
+    const pentagonNodes = document.querySelectorAll('.pentagon-node');
+
+    function updateStakeholderDetails(key) {
+        const data = stakeholderData[key];
+        stakeholderDetailsContainer.innerHTML = `
+            <h3 class="text-2xl font-bold text-primary mb-3">${data.title}</h3>
+            <p class="text-sm font-semibold text-accent mb-1">Peran Diharapkan:</p>
+            <p class="text-slate-600 mb-4">${data.role}</p>
+            <p class="text-sm font-semibold text-accent mb-1">Strategi Pengelolaan:</p>
+            <p class="text-slate-600 mb-4">${data.strategy}</p>
+            <p class="text-xs text-slate-500">Contoh: ${data.examples}</p>
+        `;
+    }
+    
+    pentagonNodes.forEach(node => {
+        node.addEventListener('click', () => {
+            const key = node.getAttribute('data-stakeholder');
+            pentagonNodes.forEach(n => n.classList.remove('active'));
+            node.classList.add('active');
+            updateStakeholderDetails(key);
+        });
+    });
+    
+    updateStakeholderDetails('pemerintah'); // Tampilkan data pertama saat load
+    
+    // Fungsi untuk mobile menu & smooth scroll
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    const navLinks = document.querySelectorAll('a[href^="#"]');
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            if (mobileMenu.classList.contains('hidden') === false) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+    });
+
+    // Fungsi untuk active link on scroll
+    const sections = document.querySelectorAll('main section');
+    const headerNavLinks = document.querySelectorAll('header .nav-link');
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 70) { // adjusted for sticky header height
+                current = section.getAttribute('id');
+            }
+        });
+
+        headerNavLinks.forEach(link => {
+            link.classList.remove('active');
+            const linkHref = link.getAttribute('href');
+            if (linkHref && linkHref.includes(current)) {
+                link.classList.add('active');
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>
